@@ -17,6 +17,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class PostResource extends Resource
 {
@@ -43,7 +44,7 @@ class PostResource extends Resource
                     ->rows(3),
                 Select::make('route_id')
                     ->label('Route (for Route Share posts)')
-                    ->relationship('route', 'name')
+                    ->relationship('route', 'name', fn (Builder $query): Builder => $query->where('is_public', true))
                     ->searchable()
                     ->preload()
                     ->visible(fn ($get) => $get('type') === 'route_share'),
