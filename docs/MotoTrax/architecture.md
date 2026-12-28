@@ -73,7 +73,7 @@ GET /api/feed  (Sanctum auth)
 
 - `PostPolicy::delete` → alleen eigenaar (`user_id === auth.id`).
 - Andermans route_share post blijft zichtbaar in feed, maar `route`-payload wordt `null` als `route.is_public=false` en viewer ≠ eigenaar (filter in `PostResource`).
-- Filament-panel: posts, routes en onderhoudslogs verwijderen, los of in bulk, kan alleen de eigenaar (of een admin). De postlijst laat de naam van een privé-route leeg voor wie die route niet mag zien.
+- Filament-panel: posts, routes en onderhoudslogs verwijderen, los of in bulk, kan alleen de eigenaar (of een admin); bewerken ook. De postlijst laat de naam van een privé-route leeg voor wie die route niet mag zien.
 - Notificaties zijn per-user — `NotificationController` queryt altijd `$request->user()->notifications()`.
 
 ### Notificatie-payload (database channel)
