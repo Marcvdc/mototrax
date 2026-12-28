@@ -59,9 +59,7 @@ class RouteVisibilityTest extends TestCase
         $this->actingAs($this->a);
 
         foreach (['', '/edit'] as $suffix) {
-            $status = $this->get("/admin/routes/{$this->privateB->id}{$suffix}")->getStatusCode();
-
-            $this->assertContains($status, [403, 404]);
+            $this->get("/admin/routes/{$this->privateB->id}{$suffix}")->assertNotFound();
         }
     }
 }
