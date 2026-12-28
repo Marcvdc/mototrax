@@ -18,6 +18,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 
 class PostResource extends Resource
 {
@@ -50,7 +51,9 @@ class PostResource extends Resource
                     ->visible(fn ($get) => $get('type') === 'route_share'),
                 Select::make('maintenance_log_id')
                     ->label('Maintenance Log (for Maintenance posts)')
-                    ->relationship('maintenanceLog', 'title')
+                    ->relationship('maintenanceLog', 'title', fn (Builder $query): Builder => auth()->user()?->isAdmin()
+                        ? $query
+                        : $query->where('user_id', auth()->id()))
                     ->searchable()
                     ->preload()
                     ->visible(fn ($get) => $get('type') === 'maintenance'),
@@ -81,6 +84,9 @@ class PostResource extends Resource
                     ->limit(100)
                     ->searchable(),
                 Tables\Columns\TextColumn::make('route.name')
+                    ->state(fn (Post $record): ?string => $record->route !== null && Gate::allows('view', $record->route)
+                        ? $record->route->name
+                        : null)
                     ->label('Related Route')
                     ->sortable()
                     ->toggleable(),
@@ -109,7 +115,8 @@ class PostResource extends Resource
             ])
             ->bulkActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->authorizeIndividualRecords('delete'),
                 ]),
             ]);
     }
