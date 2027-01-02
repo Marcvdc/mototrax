@@ -20,6 +20,7 @@ jobs:
           php-version: '8.4'
           extensions: dom, curl, libxml, mbstring, xml, zip, pcntl, bcmath, fileinfo, sqlite3, pdo_sqlite
           coverage: none
+          tools: cs2pr
 
       - name: Cache Composer dependencies
         uses: actions/cache@v4
@@ -40,7 +41,14 @@ jobs:
         run: php artisan test
 
       - name: Check code style (Pint)
-        run: ./vendor/bin/pint --test
+        id: pint
+        run: ./vendor/bin/pint --test --output-format=checkstyle --output-to-file=pint-checkstyle.xml
+
+      # De agent-hub leest alleen de annotaties van een gefaalde check, niet de log. Zonder deze
+      # stap staat daar "Process completed with exit code 1" en niet welk bestand Pint afkeurt.
+      - name: Pint-fouten als annotaties
+        if: failure() && steps.pint.outcome == 'failure'
+        run: cs2pr pint-checkstyle.xml
 
   build:
     # Zonder deze job toetst de CI de frontend nooit, en kan een npm-update die de build
