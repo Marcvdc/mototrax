@@ -75,8 +75,12 @@ class Route extends Model
         return number_format($this->distance, 1).' km';
     }
 
-    public function getFormattedTimeAttribute(): string
+    public function getFormattedTimeAttribute(): ?string
     {
+        if ($this->estimated_time === null) {
+            return null;
+        }
+
         $hours = floor($this->estimated_time / 60);
         $minutes = $this->estimated_time % 60;
 
